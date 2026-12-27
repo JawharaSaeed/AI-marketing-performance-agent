@@ -1,29 +1,38 @@
 # AI Marketing Performance Agent
 
-An AI-powered marketing analytics and automation solution built with **n8n, Google Sheets, and Google Gemini** to automate campaign performance analysis, monitor marketing KPIs, and generate actionable recommendations.
+An AI-powered marketing analytics and automation solution built with **n8n, Google Sheets, and Google Gemini**. The project automates marketing KPI calculations, provides interactive campaign performance monitoring, and generates actionable recommendations through an AI assistant.
 
-## Overview
+## Project Overview
 
-The AI Marketing Performance Agent helps simplify marketing performance monitoring by combining workflow automation, AI-powered analysis, and interactive data visualization.
+Marketing teams need to monitor multiple campaigns, evaluate advertising performance, and identify opportunities to improve results.
 
-The solution consists of three main components:
+The AI Marketing Performance Agent addresses this need by combining workflow automation, AI-powered analysis, and interactive data visualization in one solution.
 
-- **Marketing KPI Calculator:** An automated workflow that retrieves campaign data and calculates key marketing performance indicators.
-- **AI Marketing Assistant:** A conversational AI agent that analyzes campaign performance, compares results, identifies issues, and provides actionable recommendations.
-- **Interactive Marketing Dashboard:** A visual interface for monitoring campaign KPIs, advertising spend, revenue, and performance trends.
+The system consists of three main components:
+
+- **Automated KPI Calculator:** Retrieves campaign data and calculates marketing performance metrics.
+- **AI Marketing Assistant:** Analyzes campaign results, identifies performance issues, and provides recommendations using natural language.
+- **Interactive Dashboard:** Visualizes marketing KPIs, campaign performance, advertising spend, revenue, and daily trends.
+
+## System Architecture
+
+![System Architecture](system-architecture.webp)
+
+The system uses Google Sheets as the campaign data source. n8n processes the data, calculates KPIs, and supports both the AI assistant and the interactive dashboard.
 
 ## Key Features
 
 ### AI Marketing Assistant
 - Natural language interaction.
-- Overall marketing performance analysis.
-- Campaign performance comparison.
+- Marketing campaign performance analysis.
 - Identification of underperforming campaigns.
-- AI-powered marketing recommendations.
+- Comparison of campaign results.
+- Actionable marketing recommendations.
 - Data-driven budget optimization suggestions.
 
 ### Interactive Dashboard
-- Overall performance KPI cards.
+- Overall marketing performance overview.
+- KPI monitoring.
 - Campaign ROAS comparison.
 - Advertising spend by platform.
 - Daily revenue and advertising spend trends.
@@ -31,78 +40,76 @@ The solution consists of three main components:
 - Campaign, platform, and date filters.
 
 ### Automated KPI Calculation
-Automatically calculates:
 
-- Click-Through Rate (CTR)
-- Cost Per Click (CPC)
-- Cost Per Mille (CPM)
-- Conversion Rate
-- Cost Per Acquisition (CPA)
-- Return on Ad Spend (ROAS)
+The KPI Calculator workflow automatically calculates:
+
+- **CTR:** Click-Through Rate
+- **CPC:** Cost Per Click
+- **CPM:** Cost Per Mille
+- **Conversion Rate**
+- **CPA:** Cost Per Acquisition
+- **ROAS:** Return on Ad Spend
+
+## Dashboard Preview
+
+### 1. Dashboard Overview
+
+![Dashboard Overview](<01-dashboard-overview(1).webp>)
+
+### 2. Marketing KPIs
+
+![Marketing KPIs](02-marketing-kpis.webp)
+
+### 3. Campaign Performance
+
+![Campaign Performance](03-campaign-performance.webp)
+
+### 4. Daily Performance Trends
+
+![Daily Performance Trends](04-daily-performance-trends.webp)
+
+## AI Assistant Preview
+
+The AI assistant goes beyond displaying metrics by identifying campaign issues and suggesting practical improvements based on the available performance data.
+
+### Marketing Recommendations
+
+![Marketing Recommendations](marketing-recommendations.webp)
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | n8n | Workflow automation and orchestration |
-| Google Sheets | Campaign data storage |
-| Google Gemini | AI-powered marketing analysis |
-| HTML, CSS, JavaScript | Interactive dashboard development |
+| Google Sheets | Campaign data source |
+| Google Gemini | AI-powered analysis and recommendations |
+| HTML | Dashboard structure |
+| CSS | Dashboard styling |
+| JavaScript | Data processing and interactivity |
 | Chart.js | Data visualization |
 | Docker | Self-hosted n8n environment |
 
-## System Architecture
+## Dataset
 
-![System Architecture](architecture/system-architecture.png)
-
-## Dashboard Preview
-
-### Dashboard Overview
-
-![Dashboard Overview](screenshots/dashboard/01-dashboard-overview.webp)
-
-### Marketing KPIs
-
-![Marketing KPIs](screenshots/dashboard/02-marketing-kpis.webp)
-
-### Campaign Performance
-
-![Campaign Performance](screenshots/dashboard/03-campaign-performance.webp)
-
-### Daily Performance Trends
-
-![Daily Performance Trends](screenshots/dashboard/04-daily-performance-trends.webp)
-
-## AI Assistant Preview
-
-### Marketing Recommendations
-
-![Marketing Recommendations](screenshots/chatbot/marketing-recommendations.png)
-## Data Structure
-
-The Google Sheets database contains a `Campaign_Data` sheet with illustrative marketing campaign records.
+The project uses a sample Google Sheets dataset containing 35 records across five marketing campaigns over seven days.
 
 The dataset includes:
 
-| Field | Description |
-|---|---|
-| Date | Campaign reporting date |
-| Campaign | Campaign name |
-| Platform | Advertising platform |
-| Objective | Campaign objective |
-| Spend_SAR | Advertising spend |
-| Impressions | Total impressions |
-| Clicks | Total clicks |
-| Conversions | Total conversions |
-| Revenue_SAR | Generated revenue |
+- Date
+- Campaign
+- Platform
+- Objective
+- Advertising Spend (SAR)
+- Impressions
+- Clicks
+- Conversions
+- Revenue (SAR)
 
-The demonstration dataset contains 35 sample records covering five marketing campaigns over seven days.
+**Note:** The dataset is synthetic and intended for demonstration purposes. It does not represent actual business campaign results.
 
-**Note:** All campaign data is synthetic and used for demonstration purposes only.
+## KPI Calculation Formulas
 
-## KPI Calculation Logic
-
-| KPI | Formula |
+| Metric | Formula |
 |---|---|
 | CTR | (Clicks / Impressions) × 100 |
 | CPC | Spend / Clicks |
@@ -111,62 +118,43 @@ The demonstration dataset contains 35 sample records covering five marketing cam
 | CPA | Spend / Conversions |
 | ROAS | Revenue / Spend |
 
-The dedicated KPI Calculator workflow performs the calculations and provides consistent results for AI-powered campaign analysis.
+## Workflow
 
-## Repository Structure
-
-```text
-AI-Marketing-Performance-Agent/
-│
-├── README.md
-├── workflows/
-│   ├── marketing-kpi-calculator.json
-│   └── marketing-interactive-dashboard.json
-│
-├── database/
-│   └── marketing-campaign-data.xlsx
-│
-├── architecture/
-│   └── system-architecture.png
-│
-├── screenshots/
-│   ├── dashboard/
-│   │   ├── 01-dashboard-overview.webp
-│   │   ├── 02-marketing-kpis.webp
-│   │   ├── 03-campaign-performance.webp
-│   │   └── 04-daily-performance-trends.webp
-│   │
-│   └── chatbot/
-│       └── 01-marketing-recommendations.png
-│
-└── .gitignore
-```
+1. Campaign data is stored in Google Sheets.
+2. n8n retrieves and processes campaign records.
+3. The KPI Calculator aggregates campaign data and calculates performance metrics.
+4. The AI assistant uses the KPI Calculator to answer analytical questions and generate recommendations.
+5. The interactive dashboard displays campaign performance and visual insights.
 
 ## Setup & Configuration
 
 1. Set up a self-hosted n8n instance using Docker.
-2. Import the provided n8n workflow JSON files.
+2. Import the n8n workflow files.
 3. Configure Google Sheets credentials.
 4. Configure Google Gemini credentials.
 5. Connect the workflows to the campaign data source.
 6. Update spreadsheet references and workflow connections.
-7. Activate the workflows and test the AI assistant and dashboard.
+7. Activate the workflows and test the dashboard and AI assistant.
 
-**Important:** Credentials, API keys, and private connection details are not included in this repository. Users must configure their own credentials.
+**Security:** Credentials, API keys, and private connection details should be configured locally and must not be committed to the repository.
 
 ## Limitations
 
-- Developed as a portfolio prototype.
-- Uses synthetic marketing campaign data.
+- This project is a portfolio prototype.
+- Uses synthetic campaign data.
 - Dashboard data is refreshed when the page is reloaded.
-- The dashboard runs through a self-hosted n8n instance and is not publicly hosted.
+- The dashboard requires a running n8n instance.
 - Chart.js is loaded through a CDN and requires an internet connection.
 
-## Future Enhancements
+## Future Improvements
 
 - Integration with Google Ads, Meta Ads, and TikTok Ads APIs.
 - Automated scheduled marketing reports.
-- Advanced campaign performance forecasting.
-- Automated budget optimization.
-- Email delivery of performance summaries.
+- Campaign performance forecasting.
+- Advanced budget optimization.
+- Automated email reporting.
 - Role-based access for business teams.
+
+## Author
+
+Developed as a portfolio project focused on AI-powered business automation, marketing analytics, and data-driven decision support.
