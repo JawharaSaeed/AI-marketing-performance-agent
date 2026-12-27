@@ -68,6 +68,39 @@ The KPI Calculator workflow automatically calculates:
 
 ![Daily Performance Trends](04-daily-performance-trends.png)
 
+## Sample Results & Insights
+
+The solution was tested using 35 sample records across five marketing campaigns over seven days.
+
+### Overall Marketing Performance
+
+| KPI | Result |
+|---|---:|
+| Total Revenue | SAR 54,845.97 |
+| Total Ad Spend | SAR 8,662.15 |
+| Overall ROAS | 6.33x |
+| Total Conversions | 1,200 |
+| Average CTR | 6.45% |
+| Average CPC | SAR 0.34 |
+| Average CPA | SAR 7.22 |
+| Conversion Rate | 4.65% |
+
+### Key Findings
+
+- **Best-performing campaign:** Retargeting achieved the highest ROAS at 11.80x and the lowest CPA at SAR 4.28.
+- **Traffic opportunity:** Website Traffic achieved the highest CTR at 9.05%, but its conversion rate was only 2.86%.
+- **Optimization opportunity:** Brand Video recorded the lowest ROAS at 2.36x and the highest CPA at SAR 13.49.
+
+### AI-Generated Recommendations
+
+Based on these findings, the AI assistant suggested:
+
+1. Reviewing budget allocation toward high-performing campaigns.
+2. Optimizing the Website Traffic landing page to improve conversions.
+3. Refining audience targeting for awareness campaigns to reduce acquisition costs.
+
+*Note: All results are calculated from synthetic demonstration data and are not actual business performance results.*
+
 ## AI Assistant Preview
 
 The AI assistant goes beyond displaying metrics by identifying campaign issues and suggesting practical improvements based on the available performance data.
