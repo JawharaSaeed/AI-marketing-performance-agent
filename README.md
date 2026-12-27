@@ -16,7 +16,7 @@ The system consists of three main components:
 
 ## System Architecture
 
-![System Architecture](system-architecture.webp)
+![System Architecture](system-architecture.png)
 
 The system uses Google Sheets as the campaign data source. n8n processes the data, calculates KPIs, and supports both the AI assistant and the interactive dashboard.
 
