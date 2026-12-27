@@ -54,7 +54,7 @@ The KPI Calculator workflow automatically calculates:
 
 ### 1. Dashboard Overview
 
-![Dashboard Overview](<01-dashboard-overview(1).webp>)
+![Dashboard Overview](<01-dashboard-overview.webp>)
 
 ### 2. Marketing KPIs
 
