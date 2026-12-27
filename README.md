@@ -58,15 +58,15 @@ The KPI Calculator workflow automatically calculates:
 
 ### 2. Marketing KPIs
 
-![Marketing KPIs](02-marketing-kpis.webp)
+![Marketing KPIs](02-marketing-kpis.png)
 
 ### 3. Campaign Performance
 
-![Campaign Performance](03-campaign-performance.webp)
+![Campaign Performance](03-campaign-performance.png)
 
 ### 4. Daily Performance Trends
 
-![Daily Performance Trends](04-daily-performance-trends.webp)
+![Daily Performance Trends](04-daily-performance-trends.png)
 
 ## AI Assistant Preview
 
@@ -74,7 +74,7 @@ The AI assistant goes beyond displaying metrics by identifying campaign issues a
 
 ### Marketing Recommendations
 
-![Marketing Recommendations](marketing-recommendations.webp)
+![Marketing Recommendations](marketing-recommendations.png)
 
 ## Technology Stack
 
