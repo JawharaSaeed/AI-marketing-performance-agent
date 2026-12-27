@@ -53,40 +53,31 @@ Automatically calculates:
 
 ## System Architecture
 
-The solution uses Google Sheets as its campaign data source, while n8n manages data processing, KPI calculations, and workflow execution.
-
-The processed data supports two main user-facing components: the AI Marketing Assistant and the Interactive Dashboard.
-
 ![System Architecture](architecture/system-architecture.png)
 
 ## Dashboard Preview
 
-The dashboard provides an interactive overview of marketing campaign performance.
-
-### 1. Dashboard Overview
+### Dashboard Overview
 
 ![Dashboard Overview](screenshots/dashboard/01-dashboard-overview.webp)
 
-### 2. Marketing KPIs
+### Marketing KPIs
 
 ![Marketing KPIs](screenshots/dashboard/02-marketing-kpis.webp)
 
-### 3. Campaign Performance
+### Campaign Performance
 
 ![Campaign Performance](screenshots/dashboard/03-campaign-performance.webp)
 
-### 4. Daily Performance Trends
+### Daily Performance Trends
 
 ![Daily Performance Trends](screenshots/dashboard/04-daily-performance-trends.webp)
 
 ## AI Assistant Preview
 
-The AI assistant analyzes campaign data, identifies performance issues, and provides practical recommendations.
+### Marketing Recommendations
 
-### Marketing Performance Analysis & Recommendations
-
-![AI Marketing Recommendations](screenshots/chatbot/01-marketing-recommendations.png)
-
+![Marketing Recommendations](screenshots/chatbot/marketing-recommendations.png)
 ## Data Structure
 
 The Google Sheets database contains a `Campaign_Data` sheet with illustrative marketing campaign records.
