@@ -1,0 +1,86 @@
+{
+  "name": "Marketing KPI Calculator",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "c055762a-8fe7-4141-a639-df2372f30060",
+      "typeVersion": 1.1,
+      "name": "When Executed by Another Workflow",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "position": [
+        272,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID_OR_URL",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Campaign_Data",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        352
+      ],
+      "id": "99f396d9-7443-4cae-bc4f-978e292c0c3d",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst rows = $input.all().map(item => item.json);\n\n// Convert values to numbers safely\nconst toNumber = (value) => {\n  const number = Number(value);\n  return Number.isFinite(number) ? number : 0;\n};\n\n// Group records by campaign\nconst campaigns = {};\n\nfor (const row of rows) {\n  const name = row.Campaign;\n\n  if (!name) continue;\n\n  if (!campaigns[name]) {\n    campaigns[name] = {\n      Campaign: name,\n      Platform: row.Platform,\n      Objective: row.Objective,\n      Records: 0,\n      Spend_SAR: 0,\n      Impressions: 0,\n      Clicks: 0,\n      Conversions: 0,\n      Revenue_SAR: 0\n    };\n  }\n\n  const campaign = campaigns[name];\n\n  campaign.Records += 1;\n  campaign.Spend_SAR += toNumber(row.Spend_SAR);\n  campaign.Impressions += toNumber(row.Impressions);\n  campaign.Clicks += toNumber(row.Clicks);\n  campaign.Conversions += toNumber(row.Conversions);\n  campaign.Revenue_SAR += toNumber(row.Revenue_SAR);\n}\n\n// Calculate marketing KPIs\nfunction calculateKPIs(data) {\n  const spend = data.Spend_SAR;\n  const impressions = data.Impressions;\n  const clicks = data.Clicks;\n  const conversions = data.Conversions;\n  const revenue = data.Revenue_SAR;\n\n  const round = (value) =>\n    Number(value.toFixed(2));\n\n  return {\n    ...data,\n\n    CTR_Percent: impressions\n      ? round((clicks / impressions) * 100) : 0,\n\n    CPC_SAR: clicks\n      ? round(spend / clicks) : 0,\n\n    CPM_SAR: impressions\n      ? round((spend / impressions) * 1000) : 0,\n\n    Conversion_Rate_Percent: clicks\n      ? round((conversions / clicks) * 100) : 0,\n\n    CPA_SAR: conversions\n      ? round(spend / conversions) : 0,\n\n    ROAS: spend\n      ? round(revenue / spend) : 0\n  };\n}\n\n// Calculate each campaign\nconst results = Object.values(campaigns)\n  .map(calculateKPIs)\n  .sort((a, b) => b.ROAS - a.ROAS);\n\n// Calculate overall performance\nconst overall = results.reduce((total, campaign) => {\n  for (const field of [\n    'Records',\n    'Spend_SAR',\n    'Impressions',\n    'Clicks',\n    'Conversions',\n    'Revenue_SAR'\n  ]) {\n    total[field] += campaign[field];\n  }\n  return total;\n}, {\n  Campaign: 'ALL CAMPAIGNS',\n  Platform: 'All Platforms',\n  Objective: 'Overall',\n  Records: 0,\n  Spend_SAR: 0,\n  Impressions: 0,\n  Clicks: 0,\n  Conversions: 0,\n  Revenue_SAR: 0\n});\n\nconst output = [\n  ...results,\n  calculateKPIs(overall)\n];\n\nreturn output.map(item => ({\n  json: item\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        704,
+        352
+      ],
+      "id": "4a13c805-6d15-4fce-9060-412ec917cfa9",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

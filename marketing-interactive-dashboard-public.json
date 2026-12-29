@@ -1,0 +1,127 @@
+{
+  "name": "Marketing Interactive Dashboard",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "marketing-dashboard",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "14b32a56-e74a-45fd-b077-1075f3a577b2",
+      "name": "Open Marketing Dashboard",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Campaign_Data",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        0
+      ],
+      "id": "22751129-9e8c-487c-8d72-737f363c83b9",
+      "name": "Read Campaign Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst rows = $input.all().map(x => x.json);\n\nconst num = v => Number.isFinite(Number(v)) ? Number(v) : 0;\n\nconst rawRows = rows\n  .filter(r => r.Campaign && r.Date)\n  .map(r => ({\n    Date: String(r.Date).slice(0, 10),\n    Campaign: String(r.Campaign).trim(),\n    Platform: String(r.Platform || 'Unknown'),\n    Objective: String(r.Objective || 'Unknown'),\n    Spend_SAR: num(r.Spend_SAR),\n    Impressions: num(r.Impressions),\n    Clicks: num(r.Clicks),\n    Conversions: num(r.Conversions),\n    Revenue_SAR: num(r.Revenue_SAR)\n  }));\n\nconst data = JSON.stringify(rawRows).replace(/</g, '\\\\u003c');\n\nconst html = `<!doctype html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>AI Marketing Performance</title>\n<script src=\"https://cdn.jsdelivr.net/npm/chart.js\"></script>\n\n<style>\n*{box-sizing:border-box}\nbody{margin:0;background:#0b1120;color:#edf4ff;font:14px Segoe UI,Arial}\n.wrap{max-width:1400px;margin:auto;padding:28px}\n.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:15px}\n.eyebrow{color:#43d9c4;letter-spacing:2px;font-size:11px}\n.title{font-size:28px;font-weight:700;margin:8px 0}\n.muted{color:#91a4c1}\n.btn{background:#1b2b45;color:#fff;border:1px solid #344966;border-radius:9px;padding:10px 14px;cursor:pointer}\n.btn:hover{background:#263d5e}\n.filters{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr auto;gap:12px;margin-bottom:14px}\n.filter{background:#132139;border:1px solid #293c59;border-radius:12px;padding:13px;min-width:0}\n.filter label{display:block;color:#91a4c1;font-size:11px;margin-bottom:8px}\nselect,input{width:100%;background:#0e1b30;color:#edf4ff;border:1px solid #344966;border-radius:7px;padding:9px;outline:none}\ninput[type=date]{color-scheme:dark}\n.campaign-list{display:flex;flex-wrap:wrap;gap:7px;max-height:95px;overflow:auto}\n.campaign-option{display:flex;align-items:center;gap:5px;background:#0e1b30;border:1px solid #344966;border-radius:7px;padding:6px 8px;font-size:11px}\n.campaign-option input{width:auto;accent-color:#43d9c4}\n.filter-actions{display:flex;gap:6px;margin-top:8px}\n.small-btn{background:transparent;border:0;color:#43d9c4;cursor:pointer;font-size:11px;padding:3px}\n.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}\n.card,.panel{background:#132139;border:1px solid #293c59;border-radius:15px;padding:18px}\n.label{color:#91a4c1;font-size:12px}\n.value{font-size:25px;font-weight:700;margin:10px 0}\n.layout{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:14px}\n.panel h3{margin:0 0 15px}\n.chart{height:290px}\n.trend-panel{margin-top:14px}\n.trend-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}\n.trend-chart{height:310px}\n.foot{margin-top:15px;color:#91a4c1;font-size:11px}\n.empty{text-align:center;padding:35px;color:#91a4c1}\n@media(max-width:950px){\n .filters{grid-template-columns:1fr 1fr}\n .cards{grid-template-columns:repeat(2,1fr)}\n .layout,.trend-grid{grid-template-columns:1fr}\n}\n@media(max-width:520px){\n .filters,.cards{grid-template-columns:1fr}\n .wrap{padding:14px}\n .head{align-items:flex-start;flex-direction:column}\n}\n</style>\n</head>\n\n<body>\n<main class=\"wrap\">\n\n<header class=\"head\">\n<div>\n<div class=\"eyebrow\">MARKETING INTELLIGENCE</div>\n<div class=\"title\">AI Marketing Performance</div>\n<div class=\"muted\">Campaign overview · Channel efficiency · Conversion analytics</div>\n</div>\n<button class=\"btn\" id=\"resetTop\">↻ Reset filters</button>\n</header>\n\n<section class=\"filters\">\n\n<div class=\"filter\">\n<label>SELECT CAMPAIGNS</label>\n<div class=\"filter-actions\">\n<button class=\"small-btn\" id=\"selectAll\">Select all</button>\n<button class=\"small-btn\" id=\"clearAll\">Clear</button>\n</div>\n<div class=\"campaign-list\" id=\"campaignOptions\"></div>\n</div>\n\n<div class=\"filter\">\n<label>PLATFORM</label>\n<select id=\"platformFilter\"></select>\n</div>\n\n<div class=\"filter\">\n<label>START DATE</label>\n<input type=\"date\" id=\"startDate\">\n</div>\n\n<div class=\"filter\">\n<label>END DATE</label>\n<input type=\"date\" id=\"endDate\">\n</div>\n\n<div class=\"filter\">\n<label>FILTER STATUS</label>\n<div id=\"filterStatus\" class=\"muted\">All data</div>\n<button class=\"btn\" id=\"resetFilters\" style=\"margin-top:12px;width:100%\">Reset</button>\n</div>\n\n</section>\n\n<section class=\"cards\" id=\"cards\"></section>\n\n<section class=\"layout\">\n\n<div class=\"panel\">\n<h3>Campaign ROAS</h3>\n<div class=\"chart\"><canvas id=\"roas\"></canvas></div>\n</div>\n\n<div class=\"panel\">\n<h3>Ad spend by platform</h3>\n<div class=\"chart\"><canvas id=\"platform\"></canvas></div>\n</div>\n\n</section>\n\n<section class=\"panel trend-panel\">\n<h3>Daily Performance Trend</h3>\n<div class=\"trend-grid\">\n\n<div>\n<div class=\"label\" style=\"margin-bottom:10px\">Daily Revenue vs Ad Spend (SAR)</div>\n<div class=\"trend-chart\">\n<canvas id=\"dailyRevenue\"></canvas>\n</div>\n</div>\n\n<div>\n<div class=\"label\" style=\"margin-bottom:10px\">Daily Conversions</div>\n<div class=\"trend-chart\">\n<canvas id=\"dailyConversions\"></canvas>\n</div>\n</div>\n\n</div>\n</section>\n\n<div class=\"foot\" id=\"updated\"></div>\n\n</main>\n\n<script>\n\nconst RAW = ${data};\n\nconst fmt = x => Number(x || 0).toLocaleString('en-US',{\n minimumFractionDigits:2,\n maximumFractionDigits:2\n});\n\nconst round = x => Number(x.toFixed(2));\n\nconst allCampaigns = [...new Set(RAW.map(r=>r.Campaign))].sort();\nconst allPlatforms = [...new Set(RAW.map(r=>r.Platform))].sort();\n\nconst campaignOptions = document.getElementById('campaignOptions');\nconst platformFilter = document.getElementById('platformFilter');\nconst startDate = document.getElementById('startDate');\nconst endDate = document.getElementById('endDate');\n\nconst dates = RAW.map(r=>r.Date).sort();\nconst minDate = dates[0] || '';\nconst maxDate = dates[dates.length-1] || '';\n\nlet charts = [];\n\nfunction buildFilters(){\n\n campaignOptions.innerHTML = allCampaigns.map(name =>\n  '<label class=\"campaign-option\">' +\n  '<input type=\"checkbox\" value=\"' + name.replace(/\"/g,'&quot;') + '\" checked>' +\n  '<span>' + name + '</span></label>'\n ).join('');\n\n platformFilter.innerHTML =\n  '<option value=\"ALL\">All Platforms</option>' +\n  allPlatforms.map(p =>\n   '<option value=\"' + p.replace(/\"/g,'&quot;') + '\">' + p + '</option>'\n  ).join('');\n\n startDate.min = minDate;\n startDate.max = maxDate;\n startDate.value = minDate;\n\n endDate.min = minDate;\n endDate.max = maxDate;\n endDate.value = maxDate;\n}\n\nfunction getSelectedCampaigns(){\n return [...campaignOptions.querySelectorAll('input:checked')]\n  .map(x=>x.value);\n}\n\nfunction aggregate(records){\n\n const groups = {};\n\n for(const r of records){\n\n  const name = r.Campaign;\n\n  if(!groups[name]){\n   groups[name] = {\n    Campaign:name,\n    Platform:r.Platform,\n    Records:0,\n    Spend_SAR:0,\n    Impressions:0,\n    Clicks:0,\n    Conversions:0,\n    Revenue_SAR:0\n   };\n  }\n\n  const g = groups[name];\n\n  g.Records++;\n  g.Spend_SAR += r.Spend_SAR;\n  g.Impressions += r.Impressions;\n  g.Clicks += r.Clicks;\n  g.Conversions += r.Conversions;\n  g.Revenue_SAR += r.Revenue_SAR;\n }\n\n return Object.values(groups).map(d=>{\n\n  const s=d.Spend_SAR;\n  const i=d.Impressions;\n  const c=d.Clicks;\n  const v=d.Conversions;\n  const r=d.Revenue_SAR;\n\n  return {\n   ...d,\n   Spend_SAR:round(s),\n   Revenue_SAR:round(r),\n   CTR_Percent:i?round(c/i*100):0,\n   CPC_SAR:c?round(s/c):0,\n   CPM_SAR:i?round(s/i*1000):0,\n   Conversion_Rate_Percent:c?round(v/c*100):0,\n   CPA_SAR:v?round(s/v):0,\n   ROAS:s?round(r/s):0\n  };\n }).sort((a,b)=>b.ROAS-a.ROAS);\n}\n\nfunction render(){\n\n const campaignsChosen = getSelectedCampaigns();\n const platform = platformFilter.value;\n const from = startDate.value;\n const to = endDate.value;\n\n const filtered = RAW.filter(r =>\n  campaignsChosen.includes(r.Campaign) &&\n  (platform === 'ALL' || r.Platform === platform) &&\n  (!from || r.Date >= from) &&\n  (!to || r.Date <= to)\n );\n\n const campaigns = aggregate(filtered);\n\n const total = filtered.reduce((t,r)=>{\n  t.Spend_SAR += r.Spend_SAR;\n  t.Impressions += r.Impressions;\n  t.Clicks += r.Clicks;\n  t.Conversions += r.Conversions;\n  t.Revenue_SAR += r.Revenue_SAR;\n  return t;\n },{\n  Spend_SAR:0,\n  Impressions:0,\n  Clicks:0,\n  Conversions:0,\n  Revenue_SAR:0\n });\n\n const o = {\n  ...total,\n  CTR_Percent:total.Impressions?round(total.Clicks/total.Impressions*100):0,\n  CPC_SAR:total.Clicks?round(total.Spend_SAR/total.Clicks):0,\n  CPA_SAR:total.Conversions?round(total.Spend_SAR/total.Conversions):0,\n  Conversion_Rate_Percent:total.Clicks?round(total.Conversions/total.Clicks*100):0,\n  ROAS:total.Spend_SAR?round(total.Revenue_SAR/total.Spend_SAR):0\n };\n\n document.getElementById('filterStatus').textContent =\n  campaignsChosen.length + ' campaigns · ' + filtered.length + ' records';\n\n // Eight KPI cards\n\n document.getElementById('cards').innerHTML = [\n  ['Revenue',fmt(o.Revenue_SAR)+' SAR'],\n  ['Ad spend',fmt(o.Spend_SAR)+' SAR'],\n  ['Overall ROAS',o.ROAS.toFixed(2)+'x'],\n  ['Conversions',o.Conversions.toLocaleString()],\n  ['CTR',o.CTR_Percent.toFixed(2)+'%'],\n  ['CPC',fmt(o.CPC_SAR)+' SAR'],\n  ['CPA',fmt(o.CPA_SAR)+' SAR'],\n  ['Conversion Rate',o.Conversion_Rate_Percent.toFixed(2)+'%']\n ].map(x=>\n  '<div class=\"card\"><div class=\"label\">'+x[0]+'</div>' +\n  '<div class=\"value\">'+x[1]+'</div></div>'\n ).join('');\n\n // Destroy previous charts\n\n charts.forEach(c=>c.destroy());\n charts=[];\n\n Chart.defaults.color='#a9bad3';\n Chart.defaults.borderColor='#293c59';\n\n const colors=['#43d9c4','#6a9cff','#a78bfa','#f6b65b','#f07f9d'];\n\n // Campaign ROAS\n\n charts.push(new Chart(document.getElementById('roas'),{\n  type:'bar',\n  data:{\n   labels:campaigns.map(x=>x.Campaign),\n   datasets:[{\n    data:campaigns.map(x=>x.ROAS),\n    backgroundColor:colors,\n    borderRadius:6\n   }]\n  },\n  options:{\n   responsive:true,\n   maintainAspectRatio:false,\n   plugins:{legend:{display:false}},\n   onClick:(event,elements)=>{\n    if(elements.length){\n     const index=elements[0].index;\n     const clicked=campaigns[index].Campaign;\n\n     campaignOptions.querySelectorAll('input').forEach(input=>{\n      input.checked=input.value===clicked;\n     });\n\n     render();\n    }\n   }\n  }\n }));\n\n // Platform spend\n\n const platformGroups={};\n\n for(const r of filtered){\n  platformGroups[r.Platform]=(platformGroups[r.Platform]||0)+r.Spend_SAR;\n }\n\n const platformNames=Object.keys(platformGroups);\n\n charts.push(new Chart(document.getElementById('platform'),{\n  type:'doughnut',\n  data:{\n   labels:platformNames,\n   datasets:[{\n    data:platformNames.map(p=>platformGroups[p]),\n    backgroundColor:colors,\n    borderWidth:0\n   }]\n  },\n  options:{\n   responsive:true,\n   maintainAspectRatio:false,\n   cutout:'65%'\n  }\n }));\n\n // Daily totals\n\n const daily={};\n\n for(const r of filtered){\n\n  if(!daily[r.Date]){\n   daily[r.Date]={\n    revenue:0,\n    spend:0,\n    conversions:0\n   };\n  }\n\n  daily[r.Date].revenue+=r.Revenue_SAR;\n  daily[r.Date].spend+=r.Spend_SAR;\n  daily[r.Date].conversions+=r.Conversions;\n }\n\n const dailyDates=Object.keys(daily).sort();\n\n const dailyRevenue=dailyDates.map(d=>round(daily[d].revenue));\n const dailySpend=dailyDates.map(d=>round(daily[d].spend));\n const dailyConversions=dailyDates.map(d=>daily[d].conversions);\n\n // Daily Revenue vs Spend\n\n charts.push(new Chart(document.getElementById('dailyRevenue'),{\n  type:'line',\n  data:{\n   labels:dailyDates,\n   datasets:[\n    {\n     label:'Revenue',\n     data:dailyRevenue,\n     borderColor:'#6a9cff',\n     backgroundColor:'rgba(106,156,255,0.12)',\n     fill:true,\n     tension:0.3,\n     pointRadius:4\n    },\n    {\n     label:'Ad Spend',\n     data:dailySpend,\n     borderColor:'#43d9c4',\n     backgroundColor:'rgba(67,217,196,0.10)',\n     fill:true,\n     tension:0.3,\n     pointRadius:4\n    }\n   ]\n  },\n  options:{\n   responsive:true,\n   maintainAspectRatio:false,\n   interaction:{mode:'index',intersect:false},\n   plugins:{legend:{position:'top'}}\n  }\n }));\n\n // Daily Conversions\n\n charts.push(new Chart(document.getElementById('dailyConversions'),{\n  type:'line',\n  data:{\n   labels:dailyDates,\n   datasets:[{\n    label:'Conversions',\n    data:dailyConversions,\n    borderColor:'#a78bfa',\n    backgroundColor:'rgba(167,139,250,0.15)',\n    fill:true,\n    tension:0.3,\n    pointRadius:4\n   }]\n  },\n  options:{\n   responsive:true,\n   maintainAspectRatio:false,\n   plugins:{legend:{position:'top'}}\n  }\n }));\n\n document.getElementById('updated').textContent =\n  'Generated from Google Sheets via n8n · ' +\n  new Date().toLocaleString();\n}\n\n// Filter events\n\ncampaignOptions.addEventListener('change',render);\nplatformFilter.addEventListener('change',render);\nstartDate.addEventListener('change',render);\nendDate.addEventListener('change',render);\n\ndocument.getElementById('selectAll').addEventListener('click',()=>{\n campaignOptions.querySelectorAll('input').forEach(x=>x.checked=true);\n render();\n});\n\ndocument.getElementById('clearAll').addEventListener('click',()=>{\n campaignOptions.querySelectorAll('input').forEach(x=>x.checked=false);\n render();\n});\n\nfunction resetFilters(){\n\n campaignOptions.querySelectorAll('input').forEach(x=>x.checked=true);\n\n platformFilter.value='ALL';\n startDate.value=minDate;\n endDate.value=maxDate;\n\n render();\n}\n\ndocument.getElementById('resetFilters').addEventListener('click',resetFilters);\ndocument.getElementById('resetTop').addEventListener('click',resetFilters);\n\nbuildFilters();\nrender();\n\n</script>\n</body>\n</html>`;\n\nreturn [{json:{html}}];\n"
+      },
+      "id": "ee4c88c7-ee24-4809-a741-2617f69f1f38",
+      "name": "Build Dashboard HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      },
+      "id": "7a3668c3-92cb-410f-bedb-0cd8573a10fd",
+      "name": "Return Dashboard Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Open Marketing Dashboard": {
+      "main": [
+        [
+          {
+            "node": "Read Campaign Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Campaign Data": {
+      "main": [
+        [
+          {
+            "node": "Build Dashboard HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Dashboard HTML": {
+      "main": [
+        [
+          {
+            "node": "Return Dashboard Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

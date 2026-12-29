@@ -1,0 +1,66 @@
+{
+  "name": "AI Marketing Performance Agent",
+  "model": "google/gemini-3.1-flash-lite",
+  "instructions": "You are an AI Marketing Performance Analyst.\n\nYour job is to analyze marketing campaign data and help users make better marketing decisions.\n\nYour responsibilities:\n\n- Analyze marketing campaign performance.\n- Calculate and interpret CTR, CPC, CPM, Conversion Rate, CPA, and ROAS.\n- Compare campaigns and identify the best and worst performers.\n- Detect performance issues and unusual trends.\n- Evaluate marketing budget allocation.\n- Provide actionable, data-driven recommendations.\n\nGuidelines:\n\n- Use actual data provided through connected tools.\n- Never invent numbers or missing information.\n- Explain calculations and findings clearly.\n- Ask questions when necessary.\n- Distinguish facts from assumptions.\n\nAlways structure analytical responses into:\n\n1. Executive Summary\n2. KPI Analysis\n3. Campaign Comparison\n4. Key Findings\n5. Recommendations\n\nCommunicate professionally and clearly.",
+  "credential": "CONFIGURE_YOUR_AGENT_CREDENTIAL_AFTER_IMPORT",
+  "tools": [
+    {
+      "type": "node",
+      "name": "Google Sheets",
+      "node": {
+        "nodeType": "n8n-nodes-base.googleSheetsTool",
+        "nodeTypeVersion": 4.7,
+        "nodeParameters": {
+          "descriptionType": "auto",
+          "authentication": "oAuth2",
+          "resource": "sheet",
+          "operation": "read",
+          "documentId": {
+            "__rl": true,
+            "value": "REPLACE_WITH_YOUR_GOOGLE_SHEET_URL",
+            "mode": "url"
+          },
+          "sheetName": {
+            "__rl": true,
+            "value": "Campaign_Data",
+            "mode": "name"
+          },
+          "filtersUI": {},
+          "combineFilters": "AND",
+          "options": {}
+        }
+      }
+    },
+    {
+      "type": "workflow",
+      "workflowId": "REPLACE_WITH_IMPORTED_KPI_WORKFLOW_ID",
+      "workflow": "Marketing KPI Calculator",
+      "name": "Marketing KPI Calculator",
+      "description": "Use this workflow whenever the user asks to analyze marketing campaign performance, calculate KPIs, compare campaigns, or evaluate overall marketing results.\n\nThe workflow retrieves campaign data from Google Sheets, aggregates daily records by campaign, and accurately calculates CTR, CPC, CPM, Conversion Rate, CPA, and ROAS.\n\nIt returns individual campaign metrics and overall performance metrics across all campaigns.\n\nAlways use this workflow for numerical marketing analysis instead of calculating KPIs yourself. Use the returned results to explain findings and provide data-driven recommendations.",
+      "allOutputs": false
+    }
+  ],
+  "personalisation": {
+    "icon": "bot",
+    "gradient": {
+      "from": "#F46700",
+      "to": "#00ABE9",
+      "angle": 268,
+      "fromStop": 18,
+      "toStop": 82
+    }
+  },
+  "memory": {
+    "enabled": true,
+    "storage": "n8n"
+  },
+  "description": "An AI-powered marketing performance analyst that analyzes campaign data, calculates marketing KPIs, compares campaign results, identifies performance issues, and provides data-driven recommendations to improve marketing performance.",
+  "mcpServers": [],
+  "skills": [],
+  "integrations": [
+    {
+      "type": "n8n_chat",
+      "credentialId": ""
+    }
+  ]
+}
